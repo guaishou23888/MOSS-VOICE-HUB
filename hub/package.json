@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.18.0"},"description":"MOSS-Live-1.0 实时语音对话：服务端中转 + 手机网页客户端","engines":{"node":">=18"},"name":"moss-live-phone","private":true,"scripts":{"start":"node server/index.js","test":"node --test test/*.test.js"},"type":"commonjs","version":"0.1.0"}

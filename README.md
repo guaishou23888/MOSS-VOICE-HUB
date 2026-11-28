@@ -50,4 +50,4 @@
 
 ## 状态
 
-开发中。Hub 中转与网页客户端已完成并通过自测；委派通道、模型路由器、Android App 正在建设。
+开发中。Hub（中转 + 委派通道 + 多模型路由器）已完成，24 项测试全绿；Android App v0.1.0 已构建出 APK（唤醒词「你好小莫」），待真机联调。注：仓库只存源码，二进制资产（KWS 模型 .onnx、sherpa-onnx AAR、Gradle wrapper jar、APK）不入库，获取方式见 app/README.md 与 app/build.sh。
