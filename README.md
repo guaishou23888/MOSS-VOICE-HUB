@@ -50,7 +50,7 @@
 
 ## 状态
 
-开发中。Hub（中转 + 委派通道 + 多模型路由器）已完成；Android App v0.2.1（P0 原生直达，16KB 页对齐修复）（语音打电话/发短信/闹钟/提醒/打开 App/手电筒/音量/查电量，发送类先语音确认），Hub 31 项测试全绿，APK 已构建，待真机联调。贾维斯化路线见 docs/jarvis-roadmap.md。## 下载成果
+开发中。Hub（中转 + 委派通道 + 多模型路由器）已完成；Android App v0.2.2（P0 原生直达，16KB 对齐 + KWS 模型 assets 直载修复闪退）（语音打电话/发短信/闹钟/提醒/打开 App/手电筒/音量/查电量，发送类先语音确认），Hub 31 项测试全绿，APK 已构建，待真机联调。贾维斯化路线见 docs/jarvis-roadmap.md。## 下载成果
 
-- **APK（v0.2.1 debug，39MB）**：见 [Releases](https://github.com/guaishou23888/MOSS-VOICE-HUB/releases) 页面下载 `moss-voice-v0.2.1-debug.apk`，SHA256 `061c335124e8b01d5239ad865e5a42c8867a40c80df7cb8efb33cb53efa4c296`。APK 已内置 KWS 模型与 sherpa-onnx 库，装上即可用（需自建 Hub 中转并填地址/令牌，见 app/README.md）。
+- **APK（v0.2.2 debug，39MB）**：见 [Releases](https://github.com/guaishou23888/MOSS-VOICE-HUB/releases) 页面下载 `moss-voice-v0.2.2-debug.apk`，SHA256 `bbc4c2fb108c3f6e9332467aeb8313d1855adf25093b89506dcee3524899b24d`。APK 已内置 KWS 模型与 sherpa-onnx 库，装上即可用（需自建 Hub 中转并填地址/令牌，见 app/README.md）。
 - **源码构建**：KWS 模型 .onnx、sherpa-onnx AAR、Gradle wrapper jar 等大二进制不进 Git 历史，获取与构建方式见 app/README.md 与 app/build.sh。

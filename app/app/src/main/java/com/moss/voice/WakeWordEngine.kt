@@ -12,7 +12,6 @@ import com.k2fsa.sherpa.onnx.KeywordSpotterConfig
 import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineStream
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
-import java.io.File
 
 /**
  * 离线唤醒词监听：sherpa-onnx KWS（zipformer wenetspeech 3.3M，assets/kws）。
@@ -33,38 +32,35 @@ class WakeWordEngine(
 
     val isRunning: Boolean get() = running
 
-    /** 把 assets/kws 模型文件释放到 filesDir（sherpa-onnx 用文件路径加载最稳妥） */
-    private fun ensureModelDir(): File {
-        val dir = File(context.filesDir, "kws")
-        val names = context.assets.list("kws") ?: emptyArray()
-        for (name in names) {
-            val out = File(dir, name)
-            if (!out.exists() || out.length() == 0L) {
-                dir.mkdirs()
-                context.assets.open("kws/$name").use { input ->
-                    out.outputStream().use { input.copyTo(it) }
-                }
-            }
+    /**
+     * 模型直接从 assets 加载：传 AssetManager 时 sherpa-onnx 把配置里的路径
+     * 当作 asset 相对路径解析。旧版传绝对文件路径 + AssetManager，native 层
+     * 会去 assets 里找 /data/user/0/... 直接 FATAL 闪退（v0.2.0/v0.2.1 缺陷）。
+     * 构造前逐个校验 asset 存在且非空，缺失时走 onError 而不是进 native 崩溃。
+     */
+    private fun assetPath(name: String): String {
+        val path = "kws/$name"
+        context.assets.open(path).use { input ->
+            require(input.available() > 0) { "模型文件为空: $path" }
         }
-        return dir
+        return path
     }
 
     private fun initSpotter() {
-        val dir = ensureModelDir()
         val config = KeywordSpotterConfig(
             featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
             modelConfig = OnlineModelConfig(
                 transducer = OnlineTransducerModelConfig(
-                    encoder = File(dir, "encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx").absolutePath,
-                    decoder = File(dir, "decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx").absolutePath,
-                    joiner = File(dir, "joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx").absolutePath,
+                    encoder = assetPath("encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx"),
+                    decoder = assetPath("decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx"),
+                    joiner = assetPath("joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx"),
                 ),
-                tokens = File(dir, "tokens.txt").absolutePath,
+                tokens = assetPath("tokens.txt"),
                 numThreads = 2,
                 modelType = "zipformer2",
             ),
             maxActivePaths = 4,
-            keywordsFile = File(dir, "keywords.txt").absolutePath,
+            keywordsFile = assetPath("keywords.txt"),
             keywordsScore = 1.0f,
             keywordsThreshold = 0.25f,
             numTrailingBlanks = 1,
