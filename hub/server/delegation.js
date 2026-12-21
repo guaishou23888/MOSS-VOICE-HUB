@@ -155,6 +155,7 @@ function attachDelegationExecutor({
   // ---- 下行事件：任务创建 ----
 
   function onDelegationCreated(ctx) {
+    if (ctx.deviceHandled) return; // P0 本机指令已由 device-commands 接管，不再入队防双执行
     const data = ctx.data || {};
     const d = data.delegation && typeof data.delegation === 'object' ? data.delegation : data;
     const delegationId = d.id || data.delegation_id || data.id || null;

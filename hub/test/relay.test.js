@@ -146,3 +146,50 @@ test('会话流程：attach 转发与鉴权头、双向文本/二进制透明转
     }, 10);
   });
 });
+
+test('P0 本机指令：字幕命中派发 device.command，结果不进上游且回播', async (t) => {
+  const { mock, port } = await setup(t);
+  const client = new WebSocket(`ws://127.0.0.1:${port}/ws?t=test-token`);
+  t.after(() => client.terminate());
+  const received = [];
+  client.on('message', (data, isBinary) => {
+    if (!isBinary) received.push(JSON.parse(data.toString('utf8')));
+  });
+  await new Promise((res, rej) => {
+    client.on('open', res);
+    client.on('error', rej);
+  });
+  client.send(JSON.stringify({ action: 'attach_session', session_id: null, delegation: { type: 'client' } }));
+  await mock.waitFor((m) => m.type === 'text' && m.obj.action === 'attach_session');
+  mock.sendAttached('sess-p0');
+
+  // 用户说「打开手电筒」-> 上游下发字幕定稿 -> Hub 应向 App 派发 device.command
+  mock.sendText({ action: 'input.transcript.done', data: { text: '打开手电筒' } });
+  await new Promise((res) => {
+    const iv = setInterval(() => {
+      if (received.some((m) => m.action === 'device.command')) {
+        clearInterval(iv);
+        res();
+      }
+    }, 10);
+  });
+  const cmd = received.find((m) => m.action === 'device.command');
+  assert.equal(cmd.data.action, 'flashlight');
+  assert.equal(cmd.data.params.on, true);
+
+  // App 回结果：Hub 拦截不转发上游，并下发 device.speak 播报
+  client.send(JSON.stringify({
+    action: 'device.command.result',
+    data: { id: cmd.data.id, ok: true, text: '手电筒已打开' },
+  }));
+  await new Promise((res) => {
+    const iv = setInterval(() => {
+      if (received.some((m) => m.action === 'device.speak')) {
+        clearInterval(iv);
+        res();
+      }
+    }, 10);
+  });
+  assert.equal(received.find((m) => m.action === 'device.speak').data.text, '手电筒已打开');
+  assert.ok(!mock.textActions().includes('device.command.result'), 'device.* 不得进上游');
+});

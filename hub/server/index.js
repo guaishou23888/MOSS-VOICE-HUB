@@ -11,6 +11,7 @@ const { EventRouter } = require('./event-router');
 const { SessionRegistry } = require('./session-registry');
 const { Relay } = require('./relay');
 const { attachDelegationExecutor } = require('./delegation');
+const { attachDeviceCommands } = require('./device-commands');
 const { createModelRouter } = require('./router');
 
 const MIME = {
@@ -56,6 +57,12 @@ function createRelayServer(configOverrides = {}, { logger = console } = {}) {
     configPath: config.routerConfigPath,
     usageLogPath: path.join(config.logsDir, 'usage.jsonl'),
     logger,
+  });
+  // P0 本机指令必须先于委派队列订阅：命中时标记 ctx.deviceHandled，委派不再入队。
+  const deviceCommands = attachDeviceCommands({
+    router,
+    logger,
+    auditLogPath: path.join(config.logsDir, 'device-commands.jsonl'),
   });
   const delegation = attachDelegationExecutor({ router, registry, tasksDir: config.tasksDir, logger });
 
@@ -123,7 +130,7 @@ function createRelayServer(configOverrides = {}, { logger = console } = {}) {
     relay.start();
   });
 
-  return { server, wss, config, token, router, registry, delegation, modelRouter };
+  return { server, wss, config, token, router, registry, delegation, deviceCommands, modelRouter };
 }
 
 function main() {

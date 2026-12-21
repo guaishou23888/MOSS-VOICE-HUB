@@ -79,7 +79,14 @@ class Relay {
 
     this.browserWs.on('message', (data, isBinary) => {
       if (this.closed) return;
-      if (!isBinary) this.observe('up', data.toString('utf8'));
+      if (!isBinary) {
+        const text = data.toString('utf8');
+        this.observe('up', text);
+        // device.* 是 Hub<->App 的本机指令通道（P0 原生直达），不进 MOSS 上游，
+        // 否则上游会因未知 action 报错。
+        const parsed = parseTextFrame(text);
+        if (parsed && parsed.action.startsWith('device.')) return;
+      }
       if (upstream.readyState === WebSocket.OPEN) {
         upstream.send(data, { binary: isBinary });
       } else if (upstream.readyState === WebSocket.CONNECTING) {

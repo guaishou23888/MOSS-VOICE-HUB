@@ -11,8 +11,8 @@ android {
         applicationId = "com.moss.voice"
         minSdk = 28
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         // 目标机 Redmi Note 7 为 arm64，只打 arm64-v8a 减小体积
         ndk {
             abiFilters += listOf("arm64-v8a")

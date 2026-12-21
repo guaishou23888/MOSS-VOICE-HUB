@@ -219,6 +219,13 @@ class VoiceService : Service() {
             }
         }
 
+        override fun onDeviceLog(text: String) {
+            mainHandler.post {
+                addLog(text)
+                pushUi()
+            }
+        }
+
         override fun onError(message: String) {
             mainHandler.post {
                 setStatus(message)

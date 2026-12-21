@@ -41,6 +41,7 @@ class ConversationSession(
         fun onActivity()
         fun onClosed(reason: String)
         fun onError(message: String)
+        fun onDeviceLog(text: String)
     }
 
     private val appContext = context.applicationContext
@@ -205,6 +206,35 @@ class ConversationSession(
                     .filter { it.isNotEmpty() }.joinToString(" ")
             )
             "session.closing" -> listener.onStatus("服务即将断开…")
+            // P0 原生直达：Hub 派发的本机指令与本地播报（不经 MOSS 上游）
+            "device.command" -> {
+                val id = data.optString("id")
+                val action = data.optString("action")
+                val params = data.optJSONObject("params") ?: JSONObject()
+                Thread {
+                    val result = DeviceActions.execute(appContext, action, params)
+                    listener.onDeviceLog("指令 $action：${result.text}")
+                    sendEvent(
+                        JSONObject()
+                            .put("action", "device.command.result")
+                            .put(
+                                "data", JSONObject()
+                                    .put("id", id)
+                                    .put("ok", result.ok)
+                                    .put("text", result.text)
+                            )
+                    )
+                }.start()
+                listener.onActivity()
+            }
+            "device.speak" -> {
+                val text = data.optString("text")
+                if (text.isNotEmpty()) {
+                    Speaker.speak(appContext, text)
+                    listener.onDeviceLog("播报：$text")
+                }
+                listener.onActivity()
+            }
             else -> Unit
         }
     }
