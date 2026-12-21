@@ -50,4 +50,7 @@
 
 ## 状态
 
-开发中。Hub（中转 + 委派通道 + 多模型路由器）已完成，24 项测试全绿；Android App v0.1.0 已构建出 APK（唤醒词「你好小莫」），待真机联调。注：仓库只存源码，二进制资产（KWS 模型 .onnx、sherpa-onnx AAR、Gradle wrapper jar、APK）不入库，获取方式见 app/README.md 与 app/build.sh。
+开发中。Hub（中转 + 委派通道 + 多模型路由器）已完成，24 项测试全绿；Android App v0.1.0 已构建出 APK（唤醒词「你好小莫」），待真机联调。## 下载成果
+
+- **APK（v0.1.0 debug，39MB）**：见 [Releases](https://github.com/guaishou23888/MOSS-VOICE-HUB/releases) 页面下载 `moss-voice-v0.1.0-debug.apk`，SHA256 `5841d2877be5c27bdb8dc63e62d3f567a31e1152fa930c04b0edfc451a1b169b`。APK 已内置 KWS 模型与 sherpa-onnx 库，装上即可用（需自建 Hub 中转并填地址/令牌，见 app/README.md）。
+- **源码构建**：KWS 模型 .onnx、sherpa-onnx AAR、Gradle wrapper jar 等大二进制不进 Git 历史，获取与构建方式见 app/README.md 与 app/build.sh。
